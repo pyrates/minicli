@@ -695,6 +695,23 @@ def test_group_is_reachable_through_cli_attribute(capsys):
     assert "Adding foo" in out
 
 
+@pytest.mark.parametrize("annotation", [int | None, Optional[int], Union[None, int]])
+def test_optional_annotation_converts_supplied_value(annotation):
+    values = []
+
+    @cli
+    def age(years: annotation = None):
+        values.append(years)
+
+    run("age")
+    run("age", "--years", "42")
+    assert values == [None, 42]
+
+    with pytest.raises(SystemExit) as error:
+        run("age", "--years", "invalid")
+    assert error.value.code == 2
+
+
 def test_typing_should_not_interfere(capsys):
     @cli
     def command_with_optional(name: Optional[str] = "John"):

@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import inspect
 import sys
+import types
 import typing
 import warnings
 
@@ -84,6 +85,10 @@ class Cli:
             if parameter.kind == parameter.VAR_POSITIONAL:
                 default = NARGS
             type_ = parameter.annotation
+            if typing.get_origin(type_) in (typing.Union, types.UnionType):
+                members = typing.get_args(type_)
+                if len(members) == 2 and types.NoneType in members:
+                    type_ = next(t for t in members if t is not types.NoneType)
             if type_ != inspect._empty:
                 kwargs["type"] = type_
             kwargs.update(self.extra.get(arg_name, {}))
@@ -280,8 +285,7 @@ def make_argument(arg_name, default=NO_DEFAULT, **kwargs):
                 kwargs["nargs"] = nargs
         elif callable(type_):
             if isinstance(typing.get_origin(type_), typing._SpecialForm):
-                # May be typing.Optional, or typing.Union, Any…, we don't know what
-                # to do with that
+                # No unambiguous converter for other typing special forms.
                 pass
             else:
                 kwargs["type"] = type_

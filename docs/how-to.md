@@ -73,6 +73,11 @@ instance for a `filepath` argument:
             sys.exit(f'Path {path} does not exist. Aborting')
 
 
+For an option such as `years: int | None = None`, omitting `--years` keeps
+the default `None`. Passing `--years 42` supplies the integer `42`.
+`Optional[int]` and `Union[int, None]` work the same way.
+
+
 ## How to override the command name
 
 You may want to override the command name, maybe because your are

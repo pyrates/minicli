@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Convert supplied values for options annotated with `T | None` or `Optional[T]`.
+
 ## 0.6.0
 
 - added `group` to gather commands under a common subcommand (eg. `remote add`)
